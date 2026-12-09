@@ -1,33 +1,50 @@
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 import { PAGES, SHORT } from './src/routes.ts'
+import { SITE, csp, sitemap, withHead } from './src/head.ts'
 
-// Pages and short links that must open directly from a typed or shared URL.
-const ROUTES = [...PAGES.map((p) => p.slug).filter(Boolean), ...Object.keys(SHORT)]
+const HASH = process.env.VITE_ROUTING === 'hash'
+const HOME = PAGES[0]
 
-// A static host serves dist/<route>/index.html for /<route>, so every page
-// and short link works without a server, and 404.html catches the rest.
-function routeCopies(): Plugin {
+// Gives every page and short link its own index.html (a static host serves
+// dist/<route>/index.html for /<route>), each with that page's title and
+// description for link previews; 404.html catches the rest. Also writes the
+// sitemap and robots.txt, and adds the Content Security Policy.
+function pagesPlugin(): Plugin {
+  let template = ''
+  let building = false
   return {
-    name: 'route-copies',
-    apply: 'build',
+    name: 'qvault-pages',
+    configResolved(c) { building = c.command === 'build' },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        if (building && !HASH) html = html.replace('<head>', `<head>\n<meta http-equiv="Content-Security-Policy" content="${csp(process.env.VITE_FORM_ENDPOINT)}">`)
+        template = html
+        return withHead(html, HOME)
+      },
+    },
     closeBundle() {
-      if (process.env.VITE_ROUTING === 'hash') return
-      for (const r of ROUTES) {
-        mkdirSync(join('dist', r), { recursive: true })
-        copyFileSync(join('dist', 'index.html'), join('dist', r, 'index.html'))
+      if (!building || HASH) return
+      const write = (path: string, text: string) => {
+        mkdirSync(join('dist', path, '..'), { recursive: true })
+        writeFileSync(join('dist', path), text)
       }
-      copyFileSync(join('dist', 'index.html'), join('dist', '404.html'))
+      for (const p of PAGES) if (p.slug) write(`${p.slug}/index.html`, withHead(template, p))
+      for (const [s, target] of Object.entries(SHORT)) write(`${s}/index.html`, withHead(template, PAGES.find((p) => p.slug === target)!))
+      write('404.html', withHead(template, HOME))
+      write('sitemap.xml', sitemap(PAGES.map((p) => p.slug)))
+      write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`)
     },
   }
 }
 
-// VITE_BASE: where the site lives, e.g. /Q-vault/ on GitHub Pages ('/' by
-// default). Path routing needs an absolute base; the hash build uses './'.
+// VITE_BASE: where the site lives ('/' at https://qvault-in.github.io).
+// Path routing needs an absolute base; the hash build uses './'.
 export default defineConfig({
-  base: process.env.VITE_ROUTING === 'hash' ? './' : (process.env.VITE_BASE ?? '/'),
-  plugins: [react(), routeCopies()],
+  base: HASH ? './' : (process.env.VITE_BASE ?? '/'),
+  plugins: [react(), pagesPlugin()],
 })

@@ -1,6 +1,7 @@
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useMotionValue, useSpring } from 'motion/react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { motionTokens, springs } from './motion'
+import { titleOf } from './head'
 import { PAGES, useRoute } from './router'
 import { Breadcrumbs, CountUp, Link, Logo, NavContext, ScrollProgress } from './components/Bits'
 import { Dial } from './components/Dial'
@@ -18,7 +19,7 @@ export default function App() {
   const page = PAGES.find((p) => p.slug === route.slug)
 
   useEffect(() => {
-    document.title = route.known && page ? (route.slug ? `${page.title} · Q-Vault` : 'Q-Vault: proof that outlives the quantum computer') : 'Page not found · Q-Vault'
+    document.title = route.known && page ? titleOf(page) : 'Page not found · Q-Vault'
     if (first.current) first.current = false
     else main.current?.focus({ preventScroll: true }) // screen readers land on the new page
   }, [route.slug, route.known, page])
@@ -37,7 +38,7 @@ export default function App() {
               transition={{ duration: motionTokens.duration.normal, ease: motionTokens.easing.smooth }}>
               {route.known && route.slug !== '' && <div className="band crumbs-band"><div className="wrap"><Breadcrumbs slug={route.slug} /></div></div>}
               {!route.known ? <NotFound /> : route.slug === '' ? <Home /> : route.slug === 'try-it' ? <TryIt />
-                : route.slug === 'how-it-works' ? <HowItWorks /> : route.slug === 'security' ? <Security /> : <Pilot />}
+                : route.slug === 'how-it-works' ? <HowItWorks /> : route.slug === 'security' ? <Security /> : route.slug === 'privacy' ? <Privacy /> : <Pilot />}
             </motion.div>
           </AnimatePresence>
         </main>
@@ -300,6 +301,30 @@ function Pilot() {
           </ol>
         </div>
         <PilotForm />
+      </div>
+    </section>
+  )
+}
+
+const UPDATED = '8 December 2026'
+
+function Privacy() {
+  return (
+    <section className="band" aria-labelledby="priv-h">
+      <div className="wrap prose">
+        <h1 id="priv-h">Privacy notice</h1>
+        <p className="small">Last updated {UPDATED}</p>
+        <h2>While you browse</h2>
+        <p>This site collects nothing about you. There are no cookies, no analytics and no tracking, and the fonts and code all come from this site, not from outside services. The demos run entirely in your browser; nothing you type into them is sent anywhere.</p>
+        <p>The site is hosted on GitHub Pages. Like any web host, GitHub briefly records visitors' IP addresses to keep its service secure; see <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
+        <h2>If you request a pilot</h2>
+        <p>We collect what you type in the form: your name, work email, company, roughly how many documents you keep, and your message. We use it only to reply to you about a pilot. We don't sell it or share it for marketing.</p>
+        <p>A form delivery service passes your request to our inbox on our behalf. We delete requests within 12 months if no pilot follows, or sooner if you ask.</p>
+        <h2>Your rights</h2>
+        <p>Under India's Digital Personal Data Protection Act, 2023, you can ask us what we hold about you, correct it, delete it, or withdraw your consent. Send your request through the <Link to="pilot">pilot form</Link> with "Privacy request" in the message. If you aren't satisfied with our answer, you can complain to the Data Protection Board of India.</p>
+        <p>This site isn't meant for children under 18.</p>
+        <h2>Changes</h2>
+        <p>If this notice changes, the date at the top changes with it.</p>
       </div>
     </section>
   )

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState, type FormEvent } from 'react'
 import { DOC_COUNTS, EMPTY, sendRequest, validate, type Errors, type PilotRequest } from '../form'
 import { motionTokens, springs } from '../motion'
-import { Button } from './Bits'
+import { Button, Link } from './Bits'
 
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT as string | undefined
 
@@ -91,6 +91,7 @@ export function PilotForm() {
             <label htmlFor="f-website">Leave this empty</label>
             <input id="f-website" tabIndex={-1} autoComplete="off" value={r.website} onChange={(e) => set('website', e.target.value)} />
           </div>
+          <p className="small">We use these details only to reply about your pilot. See our <Link to="privacy">privacy notice</Link>.</p>
           <div className="form-end">
             <Button type="submit" primary disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Request a pilot'}</Button>
             <p className="small" role="status" aria-live="polite">
