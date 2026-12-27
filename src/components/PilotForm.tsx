@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState, type FormEvent } from 'react'
-import { DOC_COUNTS, EMPTY, sendRequest, validate, type Errors, type PilotRequest } from '../form'
+import { CONTACT_EMAIL, DOC_COUNTS, EMPTY, mailto, pilotMail, sendRequest, validate, type Errors, type PilotRequest } from '../form'
 import { motionTokens, springs } from '../motion'
 import { Button, Link } from './Bits'
 
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT as string | undefined
 
-type Status = 'idle' | 'sending' | 'sent' | 'busy' | 'failed' | 'offline-endpoint'
+type Status = 'idle' | 'sending' | 'sent' | 'busy' | 'failed' | 'mail-opened'
 
 const FIELDS: { key: 'name' | 'email' | 'company'; label: string; type: string; auto: string }[] = [
   { key: 'name', label: 'Your name', type: 'text', auto: 'name' },
@@ -35,7 +35,11 @@ export function PilotForm() {
       form.current?.querySelector<HTMLElement>(`#f-${first}`)?.focus()
       return
     }
-    if (!ENDPOINT) return setStatus('offline-endpoint')
+    if (!ENDPOINT) {
+      // No form service: the request opens in the visitor's own mail app, ready to send.
+      if (r.website === '') location.href = pilotMail(r)
+      return setStatus('mail-opened')
+    }
     setStatus('sending')
     const res = await sendRequest(r, key.current, { endpoint: ENDPOINT })
     if (res.ok) {
@@ -91,13 +95,13 @@ export function PilotForm() {
             <label htmlFor="f-website">Leave this empty</label>
             <input id="f-website" tabIndex={-1} autoComplete="off" value={r.website} onChange={(e) => set('website', e.target.value)} />
           </div>
-          <p className="small">We use these details only to reply about your pilot. See our <Link to="privacy">privacy notice</Link>.</p>
+          <p className="small">{!ENDPOINT && 'This form sends nothing by itself: it opens your own email app with the request written out. '}We use these details only to reply about your pilot. See our <Link to="privacy">privacy notice</Link>.</p>
           <div className="form-end">
-            <Button type="submit" primary disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Request a pilot'}</Button>
+            <Button type="submit" primary disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : ENDPOINT ? 'Request a pilot' : 'Open in my email app'}</Button>
             <p className="small" role="status" aria-live="polite">
               {status === 'busy' && 'Lots of requests right now. Please try again in a minute; nothing was lost.'}
               {status === 'failed' && "That didn't go through. Please check your connection and try again; nothing was sent twice."}
-              {status === 'offline-endpoint' && 'Online requests open in a few days. Please check back soon.'}
+              {status === 'mail-opened' && <>Your email app should have opened with the request ready: press send there. Nothing opened? Write to <a href={mailto('Q-Vault pilot request')}>{CONTACT_EMAIL}</a>.</>}
             </p>
           </div>
         </motion.form>

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { EMPTY, backoffMs, sendRequest, validate, type PilotRequest } from './form'
+import { CONTACT_EMAIL, EMPTY, backoffMs, mailto, pilotMail, sendRequest, validate, type PilotRequest } from './form'
 import { PAGES, SHORT, href, parse } from './router'
 
 const good: PilotRequest = { ...EMPTY, name: 'Asha Rao', email: 'asha@example.com', company: 'Demo Pvt Ltd', documents: 'Over 1 million' }
@@ -88,4 +88,17 @@ describe('router', () => {
     expect(href('', 'path', '/Q-vault')).toBe('/Q-vault/')
     expect(href('', 'hash', '/')).toBe('#home')
   })
+})
+
+describe('mail-app request', () => {
+  const r = { name: ' Ravi K ', email: 'ravi@acme.in', company: 'Acme & Sons', documents: 'Not sure yet', message: 'Line 1\nLine 2?', website: '' }
+  it('opens the mail app addressed to us with every field, safely encoded', () => {
+    const url = pilotMail(r)
+    expect(url.startsWith(`mailto:${CONTACT_EMAIL}?subject=`)).toBe(true)
+    expect(url).not.toMatch(/[\s&]Sons/) // "&" in a company name must not split the link
+    const q = new URLSearchParams(url.slice(url.indexOf('?') + 1))
+    expect(q.get('subject')).toBe('Q-Vault pilot request: Acme & Sons')
+    expect(q.get('body')).toBe('Name: Ravi K\nWork email: ravi@acme.in\nCompany: Acme & Sons\nSigned documents kept: Not sure yet\n\nLine 1\nLine 2?')
+  })
+  it('leaves out an empty body', () => expect(mailto('Hello there')).toBe(`mailto:${CONTACT_EMAIL}?subject=Hello%20there`))
 })

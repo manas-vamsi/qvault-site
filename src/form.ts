@@ -31,6 +31,24 @@ export function validate(r: PilotRequest): Errors {
   return e
 }
 
+/** Where requests go. The site has no server: the form opens the visitor's own mail app. */
+export const CONTACT_EMAIL = 'manasavamsi1214@gmail.com'
+/** The founder's LinkedIn profile; leave empty to hide the link. */
+export const LINKEDIN_URL = ''
+
+/** A mailto: link that opens the visitor's mail app (Outlook, Gmail, Mail) with the message ready. */
+export function mailto(subject: string, body = '', to = CONTACT_EMAIL): string {
+  const q = [`subject=${encodeURIComponent(subject)}`, body && `body=${encodeURIComponent(body)}`].filter(Boolean).join('&')
+  return `mailto:${to}?${q}`
+}
+
+/** The pilot request as an email the visitor sends themselves. */
+export function pilotMail(r: PilotRequest): string {
+  const lines = [`Name: ${r.name.trim()}`, `Work email: ${r.email.trim()}`, `Company: ${r.company.trim()}`, `Signed documents kept: ${r.documents}`]
+  if (r.message.trim()) lines.push('', r.message.trim())
+  return mailto(`Q-Vault pilot request: ${r.company.trim()}`, lines.join('\n'))
+}
+
 /** Full-jitter exponential backoff: random wait in [0, base * 2^attempt). */
 export function backoffMs(attempt: number, base = 500, cap = 8000, rnd = Math.random): number {
   return Math.floor(rnd() * Math.min(cap, base * 2 ** attempt))

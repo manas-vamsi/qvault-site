@@ -42,7 +42,7 @@ function pagesPlugin(): Plugin {
   }
 }
 
-// VITE_BASE: where the site lives ('/' at https://qvault-in.github.io).
+// VITE_BASE: where the site lives ('/qvault-site/' at https://manas-vamsi.github.io/qvault-site).
 // Path routing needs an absolute base; the hash build uses './'.
 export default defineConfig({
   base: HASH ? './' : (process.env.VITE_BASE ?? '/'),

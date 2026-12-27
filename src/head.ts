@@ -2,7 +2,7 @@
 // (WhatsApp, LinkedIn, search engines) read the HTML without running it.
 import type { Page } from './routes'
 
-export const SITE = 'https://qvault-in.github.io'
+export const SITE = 'https://manas-vamsi.github.io/qvault-site'
 
 export const titleOf = (p: Page) => (p.slug ? `${p.title} · Q-Vault` : 'Q-Vault: proof that outlives the quantum computer')
 

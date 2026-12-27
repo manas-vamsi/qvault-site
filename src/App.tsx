@@ -6,6 +6,7 @@ import { PAGES, useRoute } from './router'
 import { Breadcrumbs, CountUp, Link, Logo, NavContext, ScrollProgress } from './components/Bits'
 import { Dial } from './components/Dial'
 import { Forge } from './components/Forge'
+import { CONTACT_EMAIL, LINKEDIN_URL, mailto } from './form'
 import { PilotForm } from './components/PilotForm'
 import { Scene } from './components/Scene'
 import { Tree } from './components/Tree'
@@ -101,7 +102,7 @@ function Hero() {
           ))}
         </h1>
         <motion.div initial={{ opacity: 0, y: motionTokens.distance.md }} animate={{ opacity: 1, y: 0 }} transition={{ ...springs.gentle, delay: 0.6 }}>
-          <p className="lead">Q-Vault seals signed documents with quantum-safe signatures and a trusted timestamp. Decades from now, when RSA can be forged, you can still show which deed is real. Your files never leave your servers.</p>
+          <p className="lead">Q-Vault seals your records with quantum-safe signatures and a trusted timestamp, and locks the private ones so only the right people can read them. Decades from now, when today's signatures can be forged, you can still show which record is real. Your files never leave your servers.</p>
           <div className="cta"><Link to="try-it" button primary>Try to forge a deed</Link><Link to="how-it-works" button>See how it works</Link></div>
         </motion.div>
       </div>
@@ -112,7 +113,7 @@ function Hero() {
 const TEASERS = [
   { to: 'try-it', title: 'Catch a forgery', text: 'Edit a sealed sale deed and watch the seal crack. Real SHA-384, in your browser.' },
   { to: 'how-it-works', title: 'Watch a batch get sealed', text: 'Fingerprints fold into one tree, sealed twice, timestamped, and handed out as proof files.' },
-  { to: 'security', title: 'Check our homework', text: 'Open standards, open-source verifier, automated security scans, and our honest limits.' },
+  { to: 'security', title: 'Check our homework', text: "Open standards, NIST's own test cases, an independent re-check of every proof, and our honest limits." },
 ]
 
 function Home() {
@@ -131,10 +132,29 @@ function Home() {
           </div>
         </div>
       </section>
+      <Breach />
       <Numbers />
       <Who />
       <Cta />
     </>
+  )
+}
+
+const BREACH = [
+  ['Stolen files stay unreadable', "Every locked file has its own key, wrapped with quantum-safe encryption. A copied folder is useless without the keys, today and after quantum computers arrive."],
+  ['Changes are provable', 'After an incident, the first question is "did they change anything?" Any sealed record that was edited fails its check, even if an insider did it.'],
+  ['A record nobody can quietly erase', 'Who opened what, from which machine and when, is written to a log that is chained and sealed. Deleting or editing it shows.'],
+]
+
+function Breach() {
+  return (
+    <section className="band alt" aria-labelledby="breach-h">
+      <div className="wrap">
+        <div className="intro"><h2 id="breach-h">If you are breached, the damage stops here</h2>
+          <p>No product can promise you will never be attacked: most attacks start with a stolen password, not broken encryption. Q-Vault limits what an attacker can do once inside.</p></div>
+        <div className="who">{BREACH.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}</div>
+      </div>
+    </section>
   )
 }
 
@@ -175,9 +195,14 @@ function HowItWorks() {
           <h2 id="mods-h">Two jobs, one vault</h2>
           <div className="two">
             <Module title="Seal" icon="seal" text="Proof that a document existed on a date, that its signature was valid then, and that not one byte has changed since."
-              points={['Batches of any size under one signature', "Seal chain with public anchors, so old seals can't be quietly rewritten", 'Timestamp renewal keeps proofs alive for decades', 'The ML-DSA signing key can live in AWS KMS or Google Cloud KMS']} />
+              points={['Batches of any size under one signature', "Seal chain with public anchors, so old seals can't be quietly rewritten", 'Timestamp renewal keeps proofs alive for decades', 'Signing keys can live in AWS KMS, Google Cloud KMS or your own HSM']} />
             <Module title="Lock" icon="lock" text={'Secrecy that survives "harvest now, decrypt later". Files recorded today stay unreadable after quantum computers arrive.'}
               points={['ML-KEM-1024 with P-384, AES-256-GCM per file', 'Share with up to about 600 people per file, revoke any time', 'Author signatures show who locked it', 'Signed receipts prove the other side opened it']} />
+          </div>
+          <div className="who spaced">
+            <div><h3>Find what needs locking</h3><p>A scan on your own machine spots Aadhaar, PAN, bank and medical details and sensitive document types, and locks those files. Nothing is sent anywhere.</p></div>
+            <div><h3>Know who opened what</h3><p>An activity log records every use: who, which machine, from where. It is chained and sealed, raises alerts on odd patterns, and feeds your monitoring tools.</p></div>
+            <div><h3>Check without us</h3><p>Proofs are standard RFC 4998 files. Anyone can check one offline, in a browser, with the free open-source verifier.</p></div>
           </div>
         </div>
       </section>
@@ -219,29 +244,31 @@ function Numbers() {
       <div className="wrap">
         <h2 id="num-h">Fast enough for a whole archive</h2>
         <div className="figs">
-          <div><CountUp to={2} prefix="~" suffix=" min" /><span>to seal 10,000 documents</span></div>
-          <div><CountUp to={5} prefix="~" suffix=" s" /><span>to lock or open a 1 GB file</span></div>
-          <div><CountUp to={0.3} decimals={1} suffix=" s" /><span>to check one proof</span></div>
+          <div><CountUp to={1} suffix=" s" /><span>to seal 10,000 documents</span></div>
+          <div><CountUp to={9} suffix=" s" /><span>to lock 10,000 files</span></div>
+          <div><CountUp to={10} suffix=" ms" /><span>to check one proof</span></div>
           <div><CountUp to={24} suffix=" KB" /><span>per proof file</span></div>
         </div>
-        <p className="small">Measured on one Windows laptop in December 2026. Servers will differ.</p>
+        <p className="small">Measured in December 2026 on a 4-CPU Linux test server with 20 KB files, and re-measured on every change to the code. Windows is slower; your servers will differ.</p>
       </div>
     </section>
   )
 }
 
 const WHO = [
+  ['Banks and NBFCs', 'Loan agreements, KYC and guarantees kept for decades, and customer data that must stay private even if it is stolen.'],
+  ['Large companies', 'Contracts, board records and employee files, protected against insider edits and provable in any later dispute or audit.'],
   ['HR and PF trusts', 'Offer letters, PF nominations, Form 16, settlements: disputes come years later.'],
   ['E-sign platforms', 'Add quantum-safe sealing to every document you already sign, under your own brand.'],
   ['Pharma', 'Batch and trial records that regulators may ask for decades on.'],
-  ['Law, CA and CS firms', 'Contracts and board records that may one day be evidence in court.'],
+  ['Law, CA and CS firms', 'Client contracts and filings that may one day be needed as evidence.'],
 ]
 
 function Who() {
   return (
     <section className="band" aria-labelledby="who-h">
       <div className="wrap">
-        <h2 id="who-h">For records that must outlive their signatures</h2>
+        <h2 id="who-h">For any organisation whose records must outlive their signatures</h2>
         <div className="who">
           {WHO.map(([t, d], i) => (
             <motion.div key={t} initial={{ opacity: 1, y: 0 }} whileInView={{ y: [motionTokens.distance.sm, 0] }} viewport={{ once: true }}
@@ -256,6 +283,10 @@ function Who() {
 const STANDARDS = [['FIPS 203', 'ML-KEM'], ['FIPS 204', 'ML-DSA'], ['FIPS 205', 'SLH-DSA'], ['RFC 4998', 'evidence records'], ['RFC 3161', 'timestamps'], ['Sigstore Rekor', 'public log']]
 const CHECKS = [
   ['Every change is tested', 'Hundreds of automated tests run on Linux and Windows on every change, including exhaustive attacks on locked files and seal chains.'],
+  ["NIST's own test cases", 'The three post-quantum algorithms are checked against the official NIST test cases, including the ones built to fail.'],
+  ['An independent second opinion', 'Proofs are re-checked with separate software (OpenSSL), not our own code. A changed file, a forged signature and the wrong key must all be rejected.'],
+  ['Hostile input', 'Proofs, locked files and keys are mangled at random, millions of times. A crash, or a damaged proof that still passes, fails the build.'],
+  ['Pulling the plug', "Sealing is killed mid-run at different moments. No wrong proof may pass, and the next run must work without clean-up."],
   ['Known vulnerabilities', "Go's vulnerability scanner checks our code and every library it uses, on each change and every Monday."],
   ['Code scanning', "GitHub CodeQL reads all our code for risky patterns; findings land in the repository's Security tab."],
   ['Dependencies', 'Dependabot proposes updates as soon as a fix is published.'],
@@ -278,7 +309,7 @@ function Security() {
         <div className="wrap">
           <h2 id="checks-h">How we find bugs before you do</h2>
           <div className="who">{CHECKS.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}</div>
-          <p className="limits">Honest limits: a seal proves a document hasn't changed since it was sealed, not that it was true before. We're early: the product hasn't had an external audit yet, and Indian courts haven't yet ruled on RFC 4998 evidence records.</p>
+          <p className="limits">Honest limits: a seal proves a document hasn't changed since it was sealed, not that it was true before. Q-Vault limits the damage of a breach; it doesn't replace passwords, patching or backups. We're early: the product hasn't had an external audit yet, and Indian courts haven't yet ruled on RFC 4998 evidence records.</p>
           <p className="small spaced">Found a security problem? Please report it privately on <a href={`${REPO}/security`}>GitHub's Security tab</a>, not in a public issue.</p>
         </div>
       </section>
@@ -293,12 +324,13 @@ function Pilot() {
       <div className="wrap pilot-grid">
         <div className="intro">
           <h1 id="pilot-h">Request a pilot</h1>
-          <p>We're running a small number of pilots with Indian companies. Bring a folder of signed documents; leave with proofs your auditors can check without us.</p>
+          <p>We're running a small number of pilots with Indian banks, companies and firms. Bring a folder of signed documents; leave with proofs your auditors can check without us.</p>
           <ol className="next">
             <li><b>A 30-minute call</b> about your documents and how long you must keep them.</li>
             <li><b>A sealed sample</b>: we seal a test folder on your own machine.</li>
             <li><b>Your verdict</b>: your team checks the proofs with the free verifier.</li>
           </ol>
+          <p className="spaced">Prefer to write directly? <a href={mailto('Q-Vault enquiry')}>{CONTACT_EMAIL}</a>{LINKEDIN_URL && <> or <a href={LINKEDIN_URL} rel="noopener">LinkedIn</a></>}.</p>
         </div>
         <PilotForm />
       </div>
@@ -306,7 +338,7 @@ function Pilot() {
   )
 }
 
-const UPDATED = '8 December 2026'
+const UPDATED = '28 December 2026'
 
 function Privacy() {
   return (
@@ -319,9 +351,9 @@ function Privacy() {
         <p>The site is hosted on GitHub Pages. Like any web host, GitHub briefly records visitors' IP addresses to keep its service secure; see <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
         <h2>If you request a pilot</h2>
         <p>We collect what you type in the form: your name, work email, company, roughly how many documents you keep, and your message. We use it only to reply to you about a pilot. We don't sell it or share it for marketing.</p>
-        <p>A form delivery service passes your request to our inbox on our behalf. We delete requests within 12 months if no pilot follows, or sooner if you ask.</p>
+        <p>The form sends nothing by itself: it opens your own email app with the request written out, and you send it to us as an ordinary email. We delete requests within 12 months if no pilot follows, or sooner if you ask.</p>
         <h2>Your rights</h2>
-        <p>Under India's Digital Personal Data Protection Act, 2023, you can ask us what we hold about you, correct it, delete it, or withdraw your consent. Send your request through the <Link to="pilot">pilot form</Link> with "Privacy request" in the message. If you aren't satisfied with our answer, you can complain to the Data Protection Board of India.</p>
+        <p>Under India's Digital Personal Data Protection Act, 2023, you can ask us what we hold about you, correct it, delete it, or withdraw your consent. Write to <a href={mailto('Privacy request')}>{CONTACT_EMAIL}</a> with "Privacy request" in the subject. If you aren't satisfied with our answer, you can complain to the Data Protection Board of India.</p>
         <p>This site isn't meant for children under 18.</p>
         <h2>Changes</h2>
         <p>If this notice changes, the date at the top changes with it.</p>
@@ -371,6 +403,8 @@ function Footer() {
         <ul>
           {PAGES.filter((p) => p.slug).map((p) => <li key={p.slug}><Link to={p.slug}>{p.title}</Link></li>)}
           <li><a href={REPO}>GitHub</a></li>
+          <li><a href={mailto('Q-Vault enquiry')}>Email us</a></li>
+          {LINKEDIN_URL && <li><a href={LINKEDIN_URL} rel="noopener">LinkedIn</a></li>}
         </ul>
       </div>
     </footer>
